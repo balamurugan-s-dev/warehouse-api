@@ -8,6 +8,19 @@ A Django REST Framework API for managing a 5×5 grid warehouse with shuttle-base
 
 ## Local Setup
 
+Create an uncommitted `.env` file in the API repository root before running `seed_demo`. Django loads this file through `python-dotenv`. Use your own local demo credentials; do not put real credentials in the README or commit the `.env` file.
+
+```dotenv
+EVAL_ADMIN_USERNAME=demo_admin
+EVAL_ADMIN_PASSWORD=replace-with-your-local-admin-password
+EVAL_AUDITOR_USERNAME=demo_auditor
+EVAL_AUDITOR_PASSWORD=replace-with-your-local-auditor-password
+EVAL_TECHNICIAN_USERNAME=demo_technician
+EVAL_TECHNICIAN_PASSWORD=replace-with-your-local-technician-password
+```
+
+Then install dependencies, migrate, seed the demo data, and start the API:
+
 ```bash
 python -m venv .venv
 # Windows: .venv\Scripts\activate
@@ -25,14 +38,15 @@ python manage.py runserver 127.0.0.1:8000 --noreload
 | `SECRET_KEY` | Django secret key | Dev fallback |
 | `DEBUG` | Enable debug mode (`True`/`False`) | `True` |
 | `DJANGO_ALLOWED_HOSTS` | Comma-separated allowed hosts | `127.0.0.1,localhost` |
-| `CORS_ALLOWED_ORIGINS` | Comma-separated allowed CORS origins | Empty |
-| `SQLITE_PATH` | Path to SQLite database file | `db.sqlite3` |
-| `EVAL_ADMIN_USERNAME` | Demo admin username for `seed_demo` | `demo_admin` |
-| `EVAL_ADMIN_PASSWORD` | Demo admin password for `seed_demo` | Placeholder dev password |
-| `EVAL_AUDITOR_USERNAME` | Demo auditor username for `seed_demo` | `demo_auditor` |
-| `EVAL_AUDITOR_PASSWORD` | Demo auditor password for `seed_demo` | Placeholder dev password |
-| `EVAL_TECHNICIAN_USERNAME` | Demo technician username for `seed_demo` | `demo_technician` |
-| `EVAL_TECHNICIAN_PASSWORD` | Demo technician password for `seed_demo` | Placeholder dev password |
+| `CORS_ALLOWED_ORIGINS` | Comma-separated allowed CORS origins | Localhost origins in debug mode |
+| `DATABASE_URL` | Hosted database connection URL; when set, selects PostgreSQL | Empty (uses SQLite) |
+| `SQLITE_PATH` | Local SQLite database file path; used when `DATABASE_URL` is not set | `db.sqlite3` |
+| `EVAL_ADMIN_USERNAME` | Required by `seed_demo`: local admin username | None |
+| `EVAL_ADMIN_PASSWORD` | Required by `seed_demo`: local admin password | None |
+| `EVAL_AUDITOR_USERNAME` | Required by `seed_demo`: local auditor username | None |
+| `EVAL_AUDITOR_PASSWORD` | Required by `seed_demo`: local auditor password | None |
+| `EVAL_TECHNICIAN_USERNAME` | Required by `seed_demo`: local technician username | None |
+| `EVAL_TECHNICIAN_PASSWORD` | Required by `seed_demo`: local technician password | None |
 
 ## Management Commands
 
@@ -63,4 +77,4 @@ python manage.py runserver 127.0.0.1:8000 --noreload
 
 ## Deployment Notes
 
-For hosted deployment (e.g., Render), use a persistent relational database (such as PostgreSQL) instead of an ephemeral SQLite file, set `DEBUG=False`, configure `SECRET_KEY`, `DJANGO_ALLOWED_HOSTS`, and `CORS_ALLOWED_ORIGINS` to your hosted UI origin.
+The hosted Render API uses PostgreSQL through `DATABASE_URL`; local evaluation uses SQLite and honours `SQLITE_PATH`. The deployed API is at https://warehouse-api-ocr0.onrender.com/. For deployment, set `DEBUG=False`, configure `SECRET_KEY`, `DJANGO_ALLOWED_HOSTS`, and set `CORS_ALLOWED_ORIGINS` to `https://warehouse-ui-dhu5.onrender.com`. Keep all credentials and database URLs in the service environment, never in the repository.
