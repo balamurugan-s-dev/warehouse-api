@@ -181,8 +181,14 @@ class DashboardView(APIView):
         occupied = Pallet.objects.filter(location__is_transfer_point=False).count()
         free = total_storage - occupied
 
-        seven_days_ago = date.today() - timedelta(days=7)
-        snapshots = OccupancySnapshot.objects.filter(date__gte=seven_days_ago).order_by("date")
+        # seven_days_ago = date.today() - timedelta(days=7)
+        # snapshots = OccupancySnapshot.objects.filter(date__gte=seven_days_ago).order_by("date")
+        today = date.today()
+        first_day = today - timedelta(days=6)
+        
+        snapshots = OccupancySnapshot.objects.filter(
+            date__range=(first_day, today)
+        ).order_by("date")
         history = [
             {
                 "date": snap.date.isoformat(),

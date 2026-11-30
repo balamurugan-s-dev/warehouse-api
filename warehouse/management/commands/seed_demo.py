@@ -8,6 +8,8 @@ from django.utils import timezone
 from accounts.models import User
 from warehouse.models import ActivityLog, OccupancySnapshot, Pallet, Shuttle, StorageLocation
 
+from django.core.management.base import BaseCommand, CommandError
+
 
 class Command(BaseCommand):
     help = "Seed demo data: users, warehouse locations, shuttle, sample pallets, and occupancy history."
@@ -29,12 +31,24 @@ class Command(BaseCommand):
         self.stdout.write(self.style.SUCCESS("  ✓ 25 warehouse locations created"))
 
         # --- Create demo users ---
-        admin_username = os.environ.get("EVAL_ADMIN_USERNAME", "demo_admin")
-        admin_password = os.environ.get("EVAL_ADMIN_PASSWORD", "adminpass123")
-        auditor_username = os.environ.get("EVAL_AUDITOR_USERNAME", "demo_auditor")
-        auditor_password = os.environ.get("EVAL_AUDITOR_PASSWORD", "auditorpass123")
-        tech_username = os.environ.get("EVAL_TECHNICIAN_USERNAME", "demo_technician")
-        tech_password = os.environ.get("EVAL_TECHNICIAN_PASSWORD", "techpass123")
+        admin_username = os.environ.get("EVAL_ADMIN_USERNAME")
+        admin_password = os.environ.get("EVAL_ADMIN_PASSWORD")
+        auditor_username = os.environ.get("EVAL_AUDITOR_USERNAME")
+        auditor_password = os.environ.get("EVAL_AUDITOR_PASSWORD")
+        tech_username = os.environ.get("EVAL_TECHNICIAN_USERNAME")
+        tech_password = os.environ.get("EVAL_TECHNICIAN_PASSWORD")
+
+        required_values = {
+            "EVAL_ADMIN_USERNAME": admin_username,
+            "EVAL_ADMIN_PASSWORD": admin_password,
+            "EVAL_AUDITOR_USERNAME": auditor_username,
+            "EVAL_AUDITOR_PASSWORD": auditor_password,
+            "EVAL_TECHNICIAN_USERNAME": tech_username,
+            "EVAL_TECHNICIAN_PASSWORD": tech_password,
+        }
+        missing = [name for name, value in required_values.items() if not value]
+        if missing:
+            raise CommandError("Missing environment values: " + ", ".join(missing))
 
         admin_user, created = User.objects.update_or_create(
             username=admin_username,
@@ -110,7 +124,7 @@ class Command(BaseCommand):
                 loc_code = pallet_data["location"]
                 col = loc_code[0]
                 row = int(loc_code[1])
-                location = StorageLocation.objects.get(column=col, row=row)
+                location = StorageLocation.objects.get(column=col, row=row) 
 
                 pallet, created = Pallet.objects.get_or_create(
                     pallet_number=pallet_data["pallet_number"],
